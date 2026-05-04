@@ -1054,12 +1054,20 @@
       body: `Five sub-tabs: <strong>Plans</strong> (memberships), <strong>Products</strong> (one-time items), <strong>Promotions</strong> (configured offers), <strong>Adjustments</strong> (one-off discounts), and <strong>Taxes</strong>. Plans come from the corporate catalog — you add them to your location and set local pricing.`
     },
     {
+      label: 'Catalog Administration',
+      page: 'catalog',
+      target: '#cat-tabs',
+      placement: 'bottom',
+      title: 'Catalog Administration.',
+      body: `Where you set up <strong>Promotions</strong> (e.g., $1 trial, two months free), <strong>Adjustments</strong> (one-off discount bundles), <strong>Taxes &amp; Fees</strong>, and <strong>Configuration</strong> defaults. Owners use this during setup; promotions configured here flow through to the agreement screen at sign-up.`
+    },
+    {
       label: 'Help is always available',
-      page: 'memberships',
+      page: 'catalog',
       target: '#widget',
       placement: 'left',
       title: 'The Portal Assistant.',
-      body: `This bubble is always in the bottom-right corner. Click it any time — it knows what page you're on and answers questions in context.`,
+      body: `This bubble is always in the bottom-right corner. Click it any time and <strong>type a real question</strong> — it knows what page you're on and answers in context. Try it during setup if you get stuck.`,
       circle: true
     },
     {
@@ -1110,10 +1118,66 @@
     ]}
   };
 
-  /* ======================== Chatbot answers ======================== */
+  /* ======================== Chatbot answers (with keyword matching for free-text) ======================== */
   const answers = {
-    q1: { ctx: 'Add Staff › Location & access', q: 'Why is a location required?', bot: `<strong>Active assignment</strong> determines which club's data this staff member can see, act on, and receive notifications for.<br><br><ul><li><strong>Coaches & Trainers</strong> — usually one home location.</li><li><strong>Managers</strong> — one or more locations.</li><li><strong>Regional Managers & Owners</strong> — every location they oversee.</li></ul>You can change this any time from their profile.` }
+    q1: {
+      ctx: 'Add Staff › Location & access',
+      q: 'Why is a location required?',
+      bot: `<strong>Active assignment</strong> determines which club's data this staff member can see, act on, and receive notifications for.<br><br><ul><li><strong>Coaches & Trainers</strong> — usually one home location.</li><li><strong>Managers</strong> — one or more locations.</li><li><strong>Regional Managers & Owners</strong> — every location they oversee.</li></ul>You can change this any time from their profile.`,
+      keywords: ['location required','active assignment','why location','assignment location','need location','staff location','location for staff','location and access']
+    },
+    q2: {
+      ctx: 'Catalog › Promotions',
+      q: "What's the difference between a Promotion and an Adjustment?",
+      bot: `Both reduce what the member pays — but they're different tools.<br><br><ul><li><strong>Promotion</strong> is a configured offer (e.g. "$1 trial first month," "2 months free on 12-mo agreement"). Set up by Corporate or your Owner; has rules — start dates, eligible plans, expiration.</li><li><strong>Adjustment</strong> is a one-off discount you apply on this specific agreement (family discount, military, waived enrollment fee). Doesn't expire.</li></ul>Use a <strong>Promotion</strong> when one already covers what you need. Use an <strong>Adjustment</strong> for member-specific situations.`,
+      keywords: ['promotion vs adjustment','difference promotion','difference adjustment','promo vs','adjustment vs','promotion and adjustment','promotion or adjustment']
+    },
+    q3: {
+      ctx: 'Catalog › Promotions',
+      q: 'How do I create a promotion?',
+      bot: `On the <strong>Catalog Administration → Promotions</strong> tab, click <strong>+ Create Promotion</strong>. You'll set:<br><br><ul><li><strong>Name</strong> — what staff and members see.</li><li><strong>Type</strong> — trial offer, bundle, or discount.</li><li><strong>Discount</strong> — dollar amount, percentage, or free months.</li><li><strong>Eligible plans</strong> — which memberships this promotion can apply to.</li><li><strong>Dates</strong> — when it's active.</li></ul>Once active, it appears in the agreement flow as an option staff can apply at sign-up.`,
+      keywords: ['create promotion','create promo','add promotion','new promotion','make promotion','set up promotion','set up promo','create offer']
+    },
+    q4: {
+      ctx: 'Catalog › Taxes & Fees',
+      q: 'How do I update my tax rate?',
+      bot: `Open <strong>Catalog Administration → Taxes &amp; Fees</strong>. Tax rates default from Corporate based on your state and city; you only need to override if your local rate differs.<br><br>Click any rate to edit it, then <strong>Save</strong>. Changes apply to all new agreements going forward — existing member agreements aren't affected.<br><br>If your local tax rate is uncertain, contact your accountant or Corporate Finance before changing the default.`,
+      keywords: ['tax rate','update tax','change tax','edit tax','set tax','taxes','sales tax']
+    },
+    q5: {
+      ctx: 'Memberships & Packages',
+      q: 'How do I add a plan to my location?',
+      bot: `On <strong>Memberships &amp; Packages → Plans</strong>, click <strong>+ Add Plan to Location</strong>. You'll see the corporate catalog of available plans (Base, Coaching+, Family, etc.).<br><br>Pick a plan, set your <strong>local price</strong> (you can override the default), and <strong>Save</strong>. The plan becomes available in the sign-up flow immediately.<br><br>Plans you don't add to your location won't show up at sign-up. You can add or remove them any time.`,
+      keywords: ['add plan','plan to location','add membership','enable plan','activate plan','make plan available']
+    },
+    q6: {
+      ctx: 'Add Staff',
+      q: "What's the difference between Manager and Assistant Manager?",
+      bot: `Permission scope.<br><br><ul><li><strong>Manager</strong> — full operational control of the location. Can add/edit staff, run sales, approve refunds up to a configured limit, freeze and reactivate members, view all reports.</li><li><strong>Assistant Manager</strong> — same access except can't add or remove staff and refund approvals require a Manager's sign-off.</li></ul>Both report to the Owner / Regional Manager. You can customize either role's permissions further from <em>Staff Management → role templates</em>.`,
+      keywords: ['manager vs assistant','difference manager','assistant manager','manager and assistant','assistant vs manager','what manager']
+    },
+    q7: {
+      ctx: 'Setup',
+      q: 'How do I sign off when I\'m done?',
+      bot: `When all five setup tasks are checked, the <strong>Sign off — account is ready</strong> button appears at the bottom of the task panel. Click it.<br><br>Sign-off does three things:<br><ul><li>Notifies your FBC and the change/comm team that your club is ready for cutover.</li><li>Logs the timestamp and your account in the audit trail.</li><li>Updates the regional adoption status dashboard.</li></ul>You can re-open setup later if something changes — sign-off isn't permanent.`,
+      keywords: ['sign off','complete setup','finish setup','done with setup','ready for cutover','submit setup']
+    }
   };
+
+  // Match free-text input against answers' keywords. Returns {ans, qid} or null.
+  function matchAnswer(text) {
+    const t = text.toLowerCase();
+    let bestQid = null, best = null, bestScore = 0;
+    for (const [qid, ans] of Object.entries(answers)) {
+      if (!ans.keywords) continue;
+      let score = 0;
+      for (const kw of ans.keywords) {
+        if (t.includes(kw)) score += kw.split(' ').length;
+      }
+      if (score > bestScore) { bestScore = score; bestQid = qid; best = ans; }
+    }
+    return bestScore >= 1 ? { ans: best, qid: bestQid } : null;
+  }
 
   /* ======================== Boot ======================== */
   function boot() {
@@ -1471,18 +1535,7 @@
   }
   function renderChatIntro() {
     const body = document.getElementById('chatbot-body');
-    let suggestions = '';
-    if (state.frame === 'B') {
-      suggestions = `<button class="sq" onclick="askChatbot('q1')">Why is a location required?</button>
-                     <button class="sq" onclick="toast('Out of scope for this prototype')">What's the difference between Manager and Assistant Manager?</button>`;
-    } else if (state.frame === 'F') {
-      suggestions = `<button class="sq" onclick="askChatbot('q2')">What's the difference between a Promotion and an Adjustment?</button>
-                     <button class="sq" onclick="toast('Out of scope for this prototype')">How do I waive an enrollment fee?</button>`;
-    } else {
-      suggestions = `<button class="sq" onclick="toast('Out of scope for this prototype')">How do I freeze a member's account?</button>
-                     <button class="sq" onclick="toast('Out of scope for this prototype')">Where do I see today's check-ins?</button>`;
-    }
-    body.innerHTML = `<div class="msg bot">Hi! I'm the Portal Assistant. I can help with most workflows. Common questions on this page:</div><div class="suggested-qs">${suggestions}</div>`;
+    body.innerHTML = `<div class="msg bot">Hi! I'm the Portal Assistant. <strong>Type a question below</strong> — I'll answer in context — or pick one of these to start:</div><div class="suggested-qs">${suggestedQsHtml()}</div>`;
   }
   function askChatbot(qid) {
     const ans = answers[qid]; if (!ans) return;
@@ -1511,13 +1564,56 @@
     const body = document.getElementById('chatbot-body');
     body.insertAdjacentHTML('beforeend', `<div class="msg user">${escapeHtml(text)}</div>`);
     input.value = '';
+
     if (state.awaitingClarification) {
       body.insertAdjacentHTML('beforeend', `<div class="msg bot">Thanks — got it. I've created a ticket and tagged it as a <strong>Learning Gap</strong> with this context:<br><em style="color:var(--ink-600);">"${escapeHtml(text)}"</em><br><br>You'll get a reply within one business day. Ticket #PORT-2174.</div>`);
       state.awaitingClarification = false;
+      body.scrollTop = body.scrollHeight;
+      return;
+    }
+
+    const match = matchAnswer(text);
+    if (match) {
+      body.insertAdjacentHTML('beforeend', `<div class="msg bot">${match.ans.bot}</div>`);
+      body.insertAdjacentHTML('beforeend', `
+        <div class="feedback-row">
+          <span>Was this helpful?</span>
+          <button class="fb-btn" onclick="resolveFeedback('yes', this)">Yes</button>
+          <button class="fb-btn" onclick="resolveFeedback('no', this)">No, I need more help</button>
+        </div>
+      `);
+      state.chatHistory.push(match.qid);
     } else {
-      body.insertAdjacentHTML('beforeend', `<div class="msg bot">Thanks for the question. I'm a prototype, so I can only answer the suggested questions for now — try one of the suggestions above.</div>`);
+      // No match — gently redirect with suggestions for the current page
+      body.insertAdjacentHTML('beforeend', `<div class="msg bot">I'm not sure I have a good answer for that yet. Want to try one of these instead, or rephrase?</div>`);
+      body.insertAdjacentHTML('beforeend', `<div class="suggested-qs">${suggestedQsHtml()}</div>`);
     }
     body.scrollTop = body.scrollHeight;
+  }
+
+  // Suggested questions vary by current page / wizard step
+  function suggestedQsHtml() {
+    if (state.frame === 'B' && state.wizardStep === 2) {
+      return `<button class="sq" onclick="askChatbot('q1')">Why is a location required?</button>
+              <button class="sq" onclick="askChatbot('q6')">Manager vs Assistant Manager?</button>`;
+    }
+    if (state.frame === 'I') {
+      return `<button class="sq" onclick="askChatbot('q2')">Promotion vs Adjustment?</button>
+              <button class="sq" onclick="askChatbot('q3')">How do I create a promotion?</button>
+              <button class="sq" onclick="askChatbot('q4')">How do I update my tax rate?</button>`;
+    }
+    if (state.frame === 'H') {
+      return `<button class="sq" onclick="askChatbot('q5')">How do I add a plan to my location?</button>
+              <button class="sq" onclick="askChatbot('q2')">Promotion vs Adjustment?</button>`;
+    }
+    if (state.frame === 'B') {
+      return `<button class="sq" onclick="askChatbot('q1')">Why is a location required?</button>
+              <button class="sq" onclick="askChatbot('q6')">Manager vs Assistant Manager?</button>`;
+    }
+    // Default — overview / setup
+    return `<button class="sq" onclick="askChatbot('q7')">How do I sign off when I'm done?</button>
+            <button class="sq" onclick="askChatbot('q1')">Why is a location required for staff?</button>
+            <button class="sq" onclick="askChatbot('q2')">Promotion vs Adjustment?</button>`;
   }
   function escapeHtml(s) { return s.replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m])); }
 
